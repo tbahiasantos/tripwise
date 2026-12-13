@@ -57,7 +57,7 @@ O SQL completo de criação está em [`lib/data/schema.dart`](../lib/data/schema
 | Arquivo | Conteúdo |
 |---|---|
 | `lib/data/schema.dart` | `CREATE TABLE` das 10 tabelas da versão 1, dados iniciais (8 destinos) e as migrações v2 e v3 |
-| `lib/data/seed_v3.dart` | Dados da versão 3: 12 novos destinos, região/época, categorias e parceiros |
+| `lib/data/seed_v3.dart` | Dados da versão 3: 12 novos destinos, região/época, categorias, parceiros e anúncios patrocinados |
 | `lib/data/oferta_repository.dart` | Ofertas de parceiros, cliques e relatório de afiliados |
 | `lib/data/anuncio_repository.dart` | Anúncio patrocinado mais relevante para o destino e registro de exibições/cliques |
 | `lib/data/plano_repository.dart` | Plano Grátis/Premium, limite de viagens e histórico de assinaturas |
