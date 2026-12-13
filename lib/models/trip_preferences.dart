@@ -45,7 +45,7 @@ class TripPreferences {
   List<String> get resumo => [
         origem,
         formatBRL(orcamento),
-        '$dias dias',
+        dias == 1 ? '1 dia' : '$dias dias',
         pessoas == 1 ? '1 pessoa' : '$pessoas pessoas',
         tipo,
         prioridade,

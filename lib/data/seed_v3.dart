@@ -270,6 +270,5 @@ const destinosV3 = [
 const parceirosSeed = [
   ('HospedaBem', 'hospedagem', 12.0, 'https://example.com/hospedabem'),
   ('Passeia+', 'passeio', 8.0, 'https://example.com/passeia'),
-  ('VoaFácil', 'transporte', 3.0, 'https://example.com/voafacil'),
   ('ViajeSeguro', 'seguro', 20.0, 'https://example.com/viajeseguro'),
 ];

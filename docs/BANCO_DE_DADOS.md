@@ -7,7 +7,7 @@ Resumo do banco SQLite do TripWise. O projeto completo (diagrama entidade-relaci
 - **Banco:** SQLite, arquivo `tripwise.db`, gravado no próprio aparelho.
 - **Pacote:** [`sqflite`](https://pub.dev/packages/sqflite) (no navegador: `sqflite_common_ffi_web`).
 - **Sessão do usuário:** [`shared_preferences`](https://pub.dev/packages/shared_preferences), chave `usuario_id`.
-- **Versão do esquema:** 1 (criado em `onCreate`; mudanças futuras devem usar `onUpgrade`).
+- **Versão do esquema:** 3. O banco novo é criado em `onCreate` e passa pelas mesmas migrações (v1 → v2 → v3) de quem atualiza o app (`onUpgrade`).
 - **Chaves estrangeiras ativadas** com `PRAGMA foreign_keys = ON`.
 
 ```text
@@ -29,6 +29,11 @@ Telas  ──►  Repositórios (lib/data/*_repository.dart)  ──►  Databas
 | `viagens` | Viagens planejadas (datas, pessoas, orçamento, status) | FK → usuarios, destinos |
 | `roteiro_itens` | Atividades do roteiro de cada viagem | FK → viagens (cascade) |
 | `favoritos` | Destinos favoritados | FK → usuarios, destinos |
+| `categorias` / `destino_categorias` | Tipos de viagem e ligação N:N com os destinos (v3) | FK → destinos, categorias |
+| `parceiros` | Programas afiliados e % de comissão (v3) | 1:N com ofertas |
+| `ofertas` | Ofertas de parceiros por destino (v3) | FK → destinos, parceiros |
+| `cliques_oferta` | Cliques em "Ver oferta" (v3) | FK → usuarios, ofertas (cascade) |
+| `assinaturas` | Histórico do plano Premium (v3) | FK → usuarios (cascade) |
 
 O SQL completo de criação está em [`lib/data/schema.dart`](../lib/data/schema.dart).
 
@@ -42,6 +47,9 @@ O SQL completo de criação está em [`lib/data/schema.dart`](../lib/data/schema
 | `roteiro_itens` | + Atividade / cópia do roteiro sugerido | Tela da viagem | Editar atividade, marcar feita | Lixeira da atividade |
 | `favoritos` | ♥ no destino | Tela **Favoritos**, ♥ preenchido | — | ♥ de novo |
 | `buscas` | Encontrar meu match | Preenche o questionário | — | Cascata ao excluir conta |
+| `ofertas` / `parceiros` | Migração v3 (dados iniciais) | Tela do destino (Reserve com parceiros) | — | — |
+| `cliques_oferta` | Ver oferta | Visão `vw_cliques_por_parceiro` | — | Cascata ao excluir conta |
+| `assinaturas` | Assinar Premium (mensal/anual) | Visão `vw_assinaturas_ativas` | Voltar ao Grátis (cancelada) | Cascata ao excluir conta |
 
 ## Arquivos do código
 
@@ -57,7 +65,7 @@ O SQL completo de criação está em [`lib/data/schema.dart`](../lib/data/schema
 | `lib/data/destino_repository.dart` | Destinos, cálculo do Travel Match, buscas e favoritos (incluindo a lista de favoritos) |
 | `lib/data/session.dart` | Sessão com SharedPreferences |
 | `lib/data/db_factory_web.dart` / `db_factory_stub.dart` | Escolhe o SQLite do navegador (web) ou o nativo (Android) |
-| `test/banco/` | 30 testes do banco em memória: CRUD, cascata, restrições, favoritos, buscas, senha, perfil e sessão |
+| `test/banco/` | 45 testes do banco em memória: CRUD, cascata, restrições, favoritos, buscas, senha, perfil, sessão, planos, assinaturas, ofertas e migrações |
 
 ## Ver os dados no celular virtual
 

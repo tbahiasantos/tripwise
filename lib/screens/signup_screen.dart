@@ -35,7 +35,8 @@ class _SignupScreenState extends State<SignupScreen> {
   final _senha = TextEditingController();
   final _confirmar = TextEditingController();
   final Set<String> _selecionados = {'Relax', 'Econômico'};
-  bool _aceitouTermos = true;
+  // LGPD: o consentimento precisa ser uma ação do usuário (não vem marcado).
+  bool _aceitouTermos = false;
   late final TapGestureRecognizer _abrirTermos = TapGestureRecognizer()
     ..onTap = () => Navigator.of(context).pushNamed(AppRoutes.terms);
   bool _salvando = false;

@@ -269,7 +269,11 @@ class TwBottomNav extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             // Banner do AdMob (plano Grátis). Some no Premium e na web.
-            const AdBanner(),
+            // Fica separado dos botões para evitar clique acidental.
+            const Padding(
+              padding: EdgeInsets.only(top: 6, bottom: 6),
+              child: AdBanner(),
+            ),
             SizedBox(
               height: 72,
               child: Row(

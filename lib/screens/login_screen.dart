@@ -113,10 +113,10 @@ class _LoginScreenState extends State<LoginScreen> {
                               title: const Text('Esqueceu a senha?'),
                               content: const Text(
                                   'Seus dados ficam guardados só neste aparelho, '
-                                  'então não há envio de e-mail para recuperar a senha.\n\n'
-                                  'Se você ainda estiver logado em outro momento, '
-                                  'troque a senha em Perfil → Alterar senha. '
-                                  'Se não lembrar, crie uma nova conta.'),
+                                  'então ainda não há recuperação de senha por e-mail.\n\n'
+                                  'Dica: com a sessão aberta, a senha pode ser trocada em '
+                                  'Perfil → Alterar senha. Sem a senha, crie uma conta '
+                                  'com outro e-mail.'),
                               actions: [
                                 TextButton(
                                   onPressed: () => Navigator.pop(ctx),

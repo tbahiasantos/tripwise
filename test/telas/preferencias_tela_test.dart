@@ -85,7 +85,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('R\$ 500'), findsOneWidget);
-      expect(find.text('1 dias'), findsOneWidget);
+      expect(find.text('1 dia'), findsOneWidget);
       expect(find.text('1 pessoa'), findsOneWidget);
     });
 

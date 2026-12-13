@@ -167,7 +167,7 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
                       const SizedBox(height: 14),
                       Row(
                         children: [
-                          Eyebrow('${dataCurta(v.dataIda)} – ${dataCurta(v.dataVolta)} · ${v.dias} dias'),
+                          Eyebrow('${dataCurta(v.dataIda)} – ${dataCurta(v.dataVolta)} · ${v.dias} ${v.dias == 1 ? 'dia' : 'dias'}'),
                           const Spacer(),
                           StatusChip(status: v.status),
                         ],

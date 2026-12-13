@@ -117,7 +117,7 @@ Use **pelo menos uma** das três provas. A combinação **4.1 + 4.2** é a mais 
 
 > No PowerShell 1 vai aparecer `Lost connection to device`. É normal, porque o app foi fechado.
 
-> Detalhe para comentar: a mensagem `Banco tripwise.db criado (versão 1)` aparece no log **só na primeira vez**. Ao reabrir ela não aparece, porque o banco já existe e foi apenas aberto.
+> Detalhe para comentar: a mensagem `Banco tripwise.db criado (versão 3)` aparece no log **só na primeira vez**. Ao reabrir ela não aparece, porque o banco já existe e foi apenas aberto.
 
 ### 4.2. Mostrar os arquivos e as tabelas pelo terminal
 
@@ -179,7 +179,7 @@ Frases curtas para explicar durante a demonstração:
 - "Ao excluir uma viagem, os itens do roteiro somem junto por causa do **ON DELETE CASCADE**."
 - "A senha **não fica em texto puro**: salvamos o **hash SHA-256**."
 - "A **sessão** (quem está logado) fica no **SharedPreferences**, visto na aula de Persistência parte 1."
-- "O acesso ao banco fica em **repositórios** (`lib/data/`), um para cada tabela, como o `SQLHelper` do exemplo da aula."
+- "O acesso ao banco fica em **repositórios** (`lib/data/`), um por área (usuários, destinos, viagens, planos e ofertas), como o `SQLHelper` do exemplo da aula."
 - "Temos **109 testes automáticos**: o CRUD inteiro em um banco em memória, as regras do Travel Match e as telas (`flutter test`)."
 
 O projeto completo do banco (diagrama, dicionário de dados e matriz CRUD) está na **[documentação da Sprint 4](sprint4-documentacao-do-sistema.pdf)** (o SQL está no **[PDF da Sprint 3](sprint3-armazenamento-e-persistencia.pdf)**) e em **[BANCO_DE_DADOS.md](BANCO_DE_DADOS.md)**.

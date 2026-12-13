@@ -59,7 +59,9 @@ class _AdBannerState extends State<AdBanner> {
     _banner = BannerAd(
       adUnitId: Platform.isAndroid ? _unidadeAndroid : _unidadeIos,
       size: AdSize.banner,
-      request: const AdRequest(),
+      // Sem formulário de consentimento (UMP) ainda: pede só anúncios não
+      // personalizados, como diz a política de privacidade.
+      request: const AdRequest(nonPersonalizedAds: true),
       listener: BannerAdListener(
         onAdLoaded: (_) {
           if (mounted) setState(() => _carregado = true);

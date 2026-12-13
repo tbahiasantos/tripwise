@@ -44,13 +44,14 @@ class ViagemRepository {
     return linhas.map(Viagem.fromMap).toList();
   }
 
-  /// READ: próxima viagem ainda não concluída (para a Home).
+  /// READ: próxima viagem ainda não concluída e que não acabou (para a Home).
   static Future<Viagem?> proxima(int usuarioId) async {
     final db = await DatabaseHelper.db();
+    final hoje = DateTime.now().toIso8601String().substring(0, 10);
     final linhas = await db.rawQuery(
       "$_selectViagem WHERE v.usuario_id = ? AND v.status <> 'Concluída' "
-      'ORDER BY v.data_ida LIMIT 1',
-      [usuarioId],
+      'AND v.data_volta >= ? ORDER BY v.data_ida LIMIT 1',
+      [usuarioId, hoje],
     );
     return linhas.isEmpty ? null : Viagem.fromMap(linhas.first);
   }
@@ -63,14 +64,21 @@ class ViagemRepository {
   }
 
   /// UPDATE: altera datas, pessoas, orçamento, status e observações.
+  /// Se a viagem ficou mais curta, as atividades de dias que deixaram de
+  /// existir saem do roteiro (na mesma transação).
   static Future<int> atualizar(Viagem viagem) async {
     final db = await DatabaseHelper.db();
-    return db.update(
-      'viagens',
-      {...viagem.toMap(), 'atualizado_em': DateTime.now().toIso8601String()},
-      where: 'id = ?',
-      whereArgs: [viagem.id],
-    );
+    return db.transaction((txn) async {
+      final n = await txn.update(
+        'viagens',
+        {...viagem.toMap(), 'atualizado_em': DateTime.now().toIso8601String()},
+        where: 'id = ?',
+        whereArgs: [viagem.id],
+      );
+      await txn.delete('roteiro_itens',
+          where: 'viagem_id = ? AND dia > ?', whereArgs: [viagem.id, viagem.dias]);
+      return n;
+    });
   }
 
   /// DELETE: apaga a viagem (os itens do roteiro vão junto, em cascata).

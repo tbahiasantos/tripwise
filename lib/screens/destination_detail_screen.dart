@@ -168,15 +168,19 @@ class _DestinationDetailScreenState extends State<DestinationDetailScreen> {
                   ],
                 ),
                 const SizedBox(height: 16),
-                const Text('Por que combina com você', style: AppText.label),
+                const Text('Por que combina (ou não) com você', style: AppText.label),
                 const SizedBox(height: 8),
                 for (final r in m.motivos)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8),
                     child: Row(
                       children: [
-                        const Icon(Icons.check_rounded,
-                            color: AppColors.verdePetroleo, size: 20),
+                        // "Passa R$ X do orçamento" é um alerta, não um ponto a favor.
+                        r.startsWith('Passa ')
+                            ? const Icon(Icons.error_outline_rounded,
+                                color: AppColors.coralEscuro, size: 20)
+                            : const Icon(Icons.check_rounded,
+                                color: AppColors.verdePetroleo, size: 20),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(r,
@@ -217,7 +221,7 @@ class _DestinationDetailScreenState extends State<DestinationDetailScreen> {
                             child: Text('ESTIMATIVA DE GASTOS',
                                 style: AppText.display(24)),
                           ),
-                          Text('${m.dias} dias · ${m.pessoas} ${m.pessoas == 1 ? 'pessoa' : 'pessoas'}',
+                          Text('${m.dias} ${m.dias == 1 ? 'dia' : 'dias'} · ${m.pessoas} ${m.pessoas == 1 ? 'pessoa' : 'pessoas'}',
                               style: const TextStyle(
                                   fontSize: 12,
                                   color: AppColors.textSecondary)),
@@ -232,7 +236,7 @@ class _DestinationDetailScreenState extends State<DestinationDetailScreen> {
                             children: [
                               Text(
                                   c.unidade == 'noite'
-                                      ? '${c.label} (${m.dias > 1 ? m.dias - 1 : 1} noites)'
+                                      ? '${c.label} (${m.dias > 2 ? '${m.dias - 1} noites' : '1 noite'})'
                                       : c.label,
                                   style: const TextStyle(
                                       fontSize: 14,

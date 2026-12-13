@@ -132,7 +132,7 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
                     icon: Icons.calendar_month_outlined,
                     label: 'Duração',
                     trailing: _Stepper(
-                      value: '${_prefs.dias} dias',
+                      value: '${_prefs.dias} ${_prefs.dias == 1 ? 'dia' : 'dias'}',
                       semantic: 'dias',
                       onMinus: () => _update(_prefs.copyWith(
                           dias: (_prefs.dias - 1).clamp(1, 60))),

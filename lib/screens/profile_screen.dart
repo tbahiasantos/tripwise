@@ -44,7 +44,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
   /// READ: dados do usuário e catálogo de estilos.
   Future<void> _carregar() async {
     final id = Session.usuarioId;
-    if (id == null) return;
+    if (id == null) {
+      if (mounted) setState(() => _carregando = false);
+      return;
+    }
     final u = await UsuarioRepository.buscarPorId(id);
     final catalogo = await UsuarioRepository.listarEstilos();
     if (!mounted || u == null) return;

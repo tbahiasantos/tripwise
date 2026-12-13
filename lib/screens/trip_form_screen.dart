@@ -95,7 +95,7 @@ class _TripFormScreenState extends State<TripFormScreen> {
       context: context,
       initialDate: atual,
       firstDate: DateTime(2020),
-      lastDate: DateTime(2035),
+      lastDate: DateTime(2035, 12, 31),
       helpText: ida ? 'Data de ida' : 'Data de volta',
     );
     if (escolhida == null) return;
@@ -103,7 +103,9 @@ class _TripFormScreenState extends State<TripFormScreen> {
       if (ida) {
         final duracao = _volta.difference(_ida);
         _ida = escolhida;
-        _volta = escolhida.add(duracao);
+        final volta = escolhida.add(duracao);
+        final limite = DateTime(2035, 12, 31);
+        _volta = volta.isAfter(limite) ? limite : volta;
       } else if (!escolhida.isBefore(_ida)) {
         _volta = escolhida;
       } else {
@@ -335,7 +337,7 @@ class _TripFormScreenState extends State<TripFormScreen> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        'Custo estimado: ${formatBRL(_custo)} para $_dias dias'
+                        'Custo estimado: ${formatBRL(_custo)} para $_dias ${_dias == 1 ? 'dia' : 'dias'}'
                         '${cabe ? '' : ' · acima do orçamento'}',
                         style: const TextStyle(
                             fontSize: 14, fontWeight: FontWeight.w700),

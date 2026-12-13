@@ -24,7 +24,7 @@ import 'screens/welcome_screen.dart';
 /// Fluxo principal:
 /// splash → início → cadastro/login → home → preferências → match
 /// → destino → planejar viagem → minhas viagens → detalhe/roteiro.
-/// A barra inferior leva a home, match, viagens e sobre.
+/// A barra inferior leva a Início (home), Match (preferências), Viagens e Sobre.
 class AppRoutes {
   AppRoutes._();
 

@@ -111,7 +111,7 @@ lib/
 ├── app_routes.dart          # rotas nomeadas e barra de abas
 ├── data/                    # banco SQLite, repositórios (CRUD) e sessão
 ├── models/                  # usuário, destino, viagem e preferências
-├── screens/                 # 14 telas, uma por arquivo
+├── screens/                 # 16 telas, uma por arquivo
 ├── theme/                   # cores, fontes e estilo visual
 └── widgets/                 # componentes reutilizáveis (botões, cartões…)
 assets/                      # fontes e logo
@@ -143,7 +143,7 @@ Algum erro? Veja a tabela **[Deu erro? Problemas comuns](docs/INSTALACAO.md#10-d
 | Sprint 2 | Interface do app e navegação em Flutter | [`docs/sprint2-interface-do-app.pdf`](docs/sprint2-interface-do-app.pdf) |
 | Sprint 3 | Armazenamento e persistência (SQLite + CRUD) | [`docs/sprint3-armazenamento-e-persistencia.pdf`](docs/sprint3-armazenamento-e-persistencia.pdf) |
 | Sprint 4 | Entrega final: documentação do sistema, slides e vídeo de demonstração | [`documentação`](docs/sprint4-documentacao-do-sistema.pdf) · [`slides (PDF)`](docs/apresentacao-final.pdf) · [`slides com vídeo (PowerPoint)`](docs/apresentacao-final.pptx) · [`vídeo`](docs/demo-tripwise.mp4) |
-| Sprint 5 | Proposta de monetização: AdMob, estratégias de comercialização e canais de distribuição | [`proposta`](docs/sprint5-proposta-de-monetizacao.pdf) |
+| Sprint 5 | Proposta de monetização: AdMob, estratégias de comercialização e canais de distribuição | [`proposta`](docs/sprint5-proposta-de-monetizacao.pdf) · [`slides`](docs/sprint5-slides.pdf) |
 
 ## Equipe
 

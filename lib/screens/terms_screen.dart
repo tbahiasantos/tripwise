@@ -47,7 +47,7 @@ class TermsScreen extends StatelessWidget {
     _Secao(
       '5. Anúncios e links de parceiros',
       [
-        'O aplicativo pode exibir anúncios e links de parceiros (hospedagem, passagens e passeios). Eles são sempre identificados, como anúncio, patrocinado ou link de parceiro. O TripWise não controla nem se responsabiliza por sites, produtos ou serviços de terceiros.'
+        'O aplicativo pode exibir anúncios e links de parceiros (hospedagem, passeios e seguro viagem). Eles são sempre identificados, como anúncio, patrocinado ou link de parceiro. O TripWise não controla nem se responsabiliza por sites, produtos ou serviços de terceiros.'
       ],
     ),
     _Secao(
@@ -117,7 +117,7 @@ class TermsScreen extends StatelessWidget {
     _Secao(
       '6. Compartilhamento',
       [
-        'Não vendemos dados. O conteúdo da sua conta não é compartilhado com terceiros, exceto o que é descrito no item de anúncios. Links de parceiros abrem sites de terceiros, que têm política própria e são identificados como link de parceiro.'
+        'Não vendemos dados. O conteúdo da sua conta não é compartilhado com terceiros, exceto o que é descrito no item de anúncios. Na versão publicada, os links de parceiros abrem sites de terceiros, que têm política própria e são identificados como link de parceiro. Nesta versão de demonstração eles só mostram um aviso.'
       ],
     ),
     _Secao(
