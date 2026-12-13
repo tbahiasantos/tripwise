@@ -140,10 +140,10 @@ Algum erro? Veja a tabela **[Deu erro? Problemas comuns](docs/INSTALACAO.md#10-d
 
 | Etapa | Entrega | Material |
 |---|---|---|
-| Proposta | Apresentação do projeto | [`docs/apresentacao-tripwise.pdf`](docs/apresentacao-tripwise.pdf) |
+| Sprint 1 | Proposta do projeto | [`docs/sprint1-proposta-do-projeto.pdf`](docs/sprint1-proposta-do-projeto.pdf) |
 | Sprint 2 | Interface do app e navegação em Flutter | [`docs/sprint2-interface-do-app.pdf`](docs/sprint2-interface-do-app.pdf) |
 | Sprint 3 | Armazenamento e persistência (SQLite + CRUD) | [`docs/sprint3-armazenamento-e-persistencia.pdf`](docs/sprint3-armazenamento-e-persistencia.pdf) |
-| Sprint 4 | Entrega final: documentação do sistema, slides e vídeo de demonstração | [`documentação`](docs/sprint4-documentacao-do-sistema.pdf) · [`slides (PDF)`](docs/apresentacao-final.pdf) · [`slides com vídeo (PowerPoint)`](docs/apresentacao-final.pptx) · [`vídeo`](docs/demo-tripwise.mp4) |
+| Sprint 4 | Documentação do sistema, slides e vídeo de demonstração | [`documentação`](docs/sprint4-documentacao-do-sistema.pdf) · [`slides (PDF)`](docs/sprint4-apresentacao.pdf) · [`slides com vídeo (PowerPoint)`](docs/sprint4-apresentacao.pptx) · [`vídeo`](docs/demo-tripwise.mp4) |
 | Sprint 5 | Proposta de monetização: AdMob, estratégias de comercialização e canais de distribuição | [`proposta`](docs/sprint5-proposta-de-monetizacao.pdf) · [`slides`](docs/sprint5-slides.pdf) |
 
 ## Equipe

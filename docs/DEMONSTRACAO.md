@@ -2,7 +2,7 @@
 
 Roteiro para apresentar o TripWise **no celular virtual (emulador Android) do computador ou em um celular de verdade** e provar ao professor que os dados ficam **gravados no aparelho** (SQLite + SharedPreferences).
 
-> 🎬 Existe também um **[vídeo de demonstração](demo-tripwise.mp4)** (2 min 30 s) com todas as funcionalidades. Ele já está nos [slides em PowerPoint](apresentacao-final.pptx).
+> 🎬 Existe também um **[vídeo de demonstração](demo-tripwise.mp4)** (2 min 30 s) com todas as funcionalidades. Ele já está nos [slides em PowerPoint](sprint4-apresentacao.pptx).
 
 > Ainda não instalou nada? Comece pelo **[Manual de instalação](INSTALACAO.md)**.
 
