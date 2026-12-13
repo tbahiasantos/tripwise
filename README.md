@@ -64,6 +64,8 @@ Perfil + Preferências + Orçamento + Período
 | <img src="docs/screenshots/05-travel-match.png" width="190"> | <img src="docs/screenshots/06-destino.png" width="190"> | <img src="docs/screenshots/11-planejar-viagem.png" width="190"> | <img src="docs/screenshots/09-minhas-viagens.png" width="190"> |
 | **Viagem + roteiro** | **Favoritos** | **Perfil** | **Alterar senha** |
 | <img src="docs/screenshots/10-viagem-roteiro.png" width="190"> | <img src="docs/screenshots/13-favoritos.png" width="190"> | <img src="docs/screenshots/12-perfil.png" width="190"> | <img src="docs/screenshots/14-alterar-senha.png" width="190"> |
+| **Planos (Grátis × Premium)** | **Reserve com parceiros** | | |
+| <img src="docs/screenshots/15-planos.png" width="190"> | <img src="docs/screenshots/16-reserve-com-parceiros.png" width="190"> | | |
 
 ## O que o app faz
 
