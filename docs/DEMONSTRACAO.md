@@ -82,6 +82,7 @@ Cada passo mostra uma operação no banco. Fale a letra (C, R, U, D) em voz alta
 | # | Faça no app | O que acontece no banco |
 |---|---|---|
 | 15 | No celular (Android), veja o **banner de teste** do AdMob acima da barra inferior | Nada: o anúncio vem do Google (ID de teste) |
+| 15b | Abra **Porto Seguro** e depois **Salvador**: o **anúncio patrocinado** muda conforme o destino ou o tipo de viagem; toque nele | **R** `anuncios` (segmentação) e **C** `impressoes_anuncio` |
 | 16 | Abra um destino e role até **Reserve com parceiros** → **Ver oferta** | **C** `INSERT` em `cliques_oferta` (base da comissão de afiliado) |
 | 17 | Salve a 4ª viagem no plano Grátis | **R** `COUNT` em `viagens`: o app avisa o limite de 3 viagens |
 | 18 | Perfil → **Planos e Premium** → **Assinar Premium** (ou anual) | **U** `usuarios.plano` e **C** em `assinaturas`; o banner some na hora |
@@ -175,12 +176,12 @@ Mostra algo como `<int name="flutter.usuario_id" value="1" />`.
 Frases curtas para explicar durante a demonstração:
 
 - "Usamos **SQLite** com o pacote **sqflite**, o mesmo da aula de Persistência parte 3. O banco é um arquivo `tripwise.db` **dentro do celular**."
-- "Temos **16 tabelas** e 2 visões de relatório. As principais são `usuarios`, `viagens` e `roteiro_itens`, ligadas por **chaves estrangeiras**."
+- "Temos **18 tabelas** e 2 visões de relatório. As principais são `usuarios`, `viagens` e `roteiro_itens`, ligadas por **chaves estrangeiras**."
 - "Ao excluir uma viagem, os itens do roteiro somem junto por causa do **ON DELETE CASCADE**."
 - "A senha **não fica em texto puro**: salvamos o **hash SHA-256**."
 - "A **sessão** (quem está logado) fica no **SharedPreferences**, visto na aula de Persistência parte 1."
 - "O acesso ao banco fica em **repositórios** (`lib/data/`), um por área (usuários, destinos, viagens, planos e ofertas), como o `SQLHelper` do exemplo da aula."
-- "Temos **109 testes automáticos**: o CRUD inteiro em um banco em memória, as regras do Travel Match e as telas (`flutter test`)."
+- "Temos **112 testes automáticos**: o CRUD inteiro em um banco em memória, as regras do Travel Match e as telas (`flutter test`)."
 
 O projeto completo do banco (diagrama, dicionário de dados e matriz CRUD) está na **[documentação da Sprint 4](sprint4-documentacao-do-sistema.pdf)** (o SQL está no **[PDF da Sprint 3](sprint3-armazenamento-e-persistencia.pdf)**) e em **[BANCO_DE_DADOS.md](BANCO_DE_DADOS.md)**.
 

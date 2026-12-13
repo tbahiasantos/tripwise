@@ -319,6 +319,7 @@ const migracaoV2 = [
 ///   A coluna antiga `destinos.categorias` fica só por compatibilidade:
 ///   o Android antigo não permite apagar colunas no SQLite.
 /// - Afiliados: `parceiros`, `ofertas` e `cliques_oferta`.
+/// - Anúncios patrocinados segmentados: `anuncios` e `impressoes_anuncio`.
 /// - `assinaturas`: histórico do plano Premium (o plano atual continua em
 ///   `usuarios.plano`).
 /// - Índices nas chaves estrangeiras mais consultadas e duas visões de
@@ -376,6 +377,29 @@ const migracaoV3 = [
     inicio        TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP,
     fim           TEXT
   )''',
+  // Anúncios patrocinados segmentados por destino ou por tipo de viagem.
+  '''
+  CREATE TABLE anuncios (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    anunciante TEXT    NOT NULL,
+    titulo     TEXT    NOT NULL,
+    texto      TEXT    NOT NULL,
+    chamada    TEXT    NOT NULL,
+    destino_id INTEGER REFERENCES destinos(id) ON DELETE CASCADE,
+    categoria  TEXT,
+    ativo      INTEGER NOT NULL DEFAULT 1 CHECK (ativo IN (0, 1)),
+    CHECK (destino_id IS NOT NULL OR categoria IS NOT NULL)
+  )''',
+  '''
+  CREATE TABLE impressoes_anuncio (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    anuncio_id INTEGER NOT NULL REFERENCES anuncios(id) ON DELETE CASCADE,
+    usuario_id INTEGER REFERENCES usuarios(id) ON DELETE CASCADE,
+    clicou     INTEGER NOT NULL DEFAULT 0 CHECK (clicou IN (0, 1)),
+    criado_em  TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP
+  )''',
+  'CREATE INDEX idx_anuncios_destino ON anuncios(destino_id)',
+  'CREATE INDEX idx_anuncios_categoria ON anuncios(categoria)',
   'CREATE INDEX idx_custos_destino ON custos_destino(destino_id)',
   'CREATE INDEX idx_roteiro_modelo_destino ON roteiro_modelo(destino_id, dia)',
   'CREATE INDEX idx_buscas_usuario ON buscas(usuario_id, criado_em)',

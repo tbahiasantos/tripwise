@@ -34,6 +34,7 @@ Telas  ──►  Repositórios (lib/data/*_repository.dart)  ──►  Databas
 | `ofertas` | Ofertas de parceiros por destino (v3) | FK → destinos, parceiros |
 | `cliques_oferta` | Cliques em "Ver oferta" (v3) | FK → usuarios, ofertas (cascade) |
 | `assinaturas` | Histórico do plano Premium (v3) | FK → usuarios (cascade) |
+| `anuncios` / `impressoes_anuncio` | Anúncios patrocinados segmentados e suas exibições/cliques (v3) | FK → destinos, usuarios (cascade) |
 
 O SQL completo de criação está em [`lib/data/schema.dart`](../lib/data/schema.dart).
 
@@ -58,6 +59,7 @@ O SQL completo de criação está em [`lib/data/schema.dart`](../lib/data/schema
 | `lib/data/schema.dart` | `CREATE TABLE` das 10 tabelas da versão 1, dados iniciais (8 destinos) e as migrações v2 e v3 |
 | `lib/data/seed_v3.dart` | Dados da versão 3: 12 novos destinos, região/época, categorias e parceiros |
 | `lib/data/oferta_repository.dart` | Ofertas de parceiros, cliques e relatório de afiliados |
+| `lib/data/anuncio_repository.dart` | Anúncio patrocinado mais relevante para o destino e registro de exibições/cliques |
 | `lib/data/plano_repository.dart` | Plano Grátis/Premium, limite de viagens e histórico de assinaturas |
 | `lib/data/database_helper.dart` | Abre o banco, ativa as chaves estrangeiras, cria tabelas e dados |
 | `lib/data/usuario_repository.dart` | CRUD de usuários e estilos, hash da senha e alterar senha |
@@ -65,7 +67,7 @@ O SQL completo de criação está em [`lib/data/schema.dart`](../lib/data/schema
 | `lib/data/destino_repository.dart` | Destinos, cálculo do Travel Match, buscas e favoritos (incluindo a lista de favoritos) |
 | `lib/data/session.dart` | Sessão com SharedPreferences |
 | `lib/data/db_factory_web.dart` / `db_factory_stub.dart` | Escolhe o SQLite do navegador (web) ou o nativo (Android) |
-| `test/banco/` | 45 testes do banco em memória: CRUD, cascata, restrições, favoritos, buscas, senha, perfil, sessão, planos, assinaturas, ofertas e migrações |
+| `test/banco/` | 48 testes do banco em memória: CRUD, cascata, restrições, favoritos, buscas, senha, perfil, sessão, planos, assinaturas, ofertas e migrações |
 
 ## Ver os dados no celular virtual
 
@@ -92,7 +94,7 @@ A versão 2 acrescenta a coluna `plano` na tabela `usuarios`:
 
 ## Versão 3 do banco: catálogo e monetização (Sprint 5)
 
-A versão 3 (`migracaoV3` em `schema.dart`, aplicada por `DatabaseHelper._migrarV3`) deixa o catálogo mais rico e guarda os dados de monetização. São **16 tabelas** e **2 visões**.
+A versão 3 (`migracaoV3` em `schema.dart`, aplicada por `DatabaseHelper._migrarV3`) deixa o catálogo mais rico e guarda os dados de monetização. São **18 tabelas** e **2 visões**.
 
 | Tabela / visão | O que guarda |
 |---|---|
@@ -102,9 +104,11 @@ A versão 3 (`migracaoV3` em `schema.dart`, aplicada por `DatabaseHelper._migrar
 | `ofertas` | Oferta por destino e parceiro: preço "a partir de" (`CHECK >= 0`), unidade e link de afiliado |
 | `cliques_oferta` | Cada clique em "Ver oferta" (usuário, oferta, data), base para a comissão |
 | `assinaturas` | Histórico do Premium: mensal/anual, valor, `ativa`/`cancelada`, início e fim |
+| `anuncios` | Anúncios patrocinados segmentados por destino ou por tipo de viagem (`CHECK`: pelo menos um dos dois) |
+| `impressoes_anuncio` | Cada exibição e clique em anúncio patrocinado (base da cobrança do anunciante) |
 | `vw_cliques_por_parceiro` | Visão: cliques por parceiro e comissão |
 | `vw_assinaturas_ativas` | Visão: assinantes ativos e receita mensal recorrente |
 
-- **Índices novos:** `custos_destino`, `roteiro_modelo`, `buscas`, `favoritos`, `destino_categorias`, `ofertas`, `cliques_oferta` e `assinaturas`.
+- **Índices novos:** `custos_destino`, `roteiro_modelo`, `buscas`, `favoritos`, `destino_categorias`, `ofertas`, `cliques_oferta`, `assinaturas` e `anuncios` (destino e categoria).
 - **Migração:** quem tem o app na versão 1 ou 2 é atualizado sem perder dados; os novos destinos e ofertas são inseridos na hora. Testado em `test/banco/banco_v3_test.dart` e `test/banco/plano_test.dart`.
 - **Repositórios:** `OfertaRepository` (ofertas, cliques e relatório) e `PlanoRepository.definir` (que agora também grava o histórico em `assinaturas`).

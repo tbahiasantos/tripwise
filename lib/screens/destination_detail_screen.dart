@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../app_routes.dart';
+import '../data/anuncio_repository.dart';
 import '../data/destino_repository.dart';
 import '../data/oferta_repository.dart';
+import '../data/plano_atual.dart';
 import '../data/session.dart';
+import '../models/anuncio.dart';
 import '../models/destination.dart';
 import '../models/oferta.dart';
 import '../models/trip_preferences.dart';
@@ -27,6 +30,7 @@ class DestinationDetailScreen extends StatefulWidget {
 class _DestinationDetailScreenState extends State<DestinationDetailScreen> {
   bool _salvo = false;
   List<Oferta> _ofertas = const [];
+  Anuncio? _anuncio;
 
   @override
   void initState() {
@@ -35,6 +39,14 @@ class _DestinationDetailScreenState extends State<DestinationDetailScreen> {
     OfertaRepository.listarPorDestino(widget.match.destino.id).then((o) {
       if (mounted) setState(() => _ofertas = o);
     });
+    // READ: anúncio patrocinado segmentado pelo destino (só no plano Grátis).
+    if (!PlanoAtual.premium.value) {
+      AnuncioRepository.paraDestino(widget.match.destino).then((a) {
+        if (a == null || !mounted) return;
+        setState(() => _anuncio = a);
+        AnuncioRepository.registrar(a.id, Session.usuarioId); // impressão
+      });
+    }
     final id = Session.usuarioId;
     if (id != null) {
       // READ: o destino já está nos favoritos?
@@ -79,6 +91,87 @@ class _DestinationDetailScreenState extends State<DestinationDetailScreen> {
       ),
     );
   }
+
+  /// Clique no anúncio: registra e explica o que aconteceria na versão final.
+  Future<void> _abrirAnuncio(Anuncio a) async {
+    await AnuncioRepository.registrar(a.id, Session.usuarioId, clicou: true);
+    if (!mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppColors.offWhite,
+        title: Text(a.anunciante),
+        content: const Text(
+            'Aqui o app abriria a página do anunciante (demonstração).\n\n'
+            'O anunciante paga para aparecer para quem pesquisa este destino ou este tipo de viagem. '
+            'No plano Premium não há anúncios.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Entendi'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _cartaoAnuncio(Anuncio a) => Padding(
+        padding: const EdgeInsets.only(top: 4, bottom: 8),
+        child: Material(
+          color: AppColors.creme,
+          borderRadius: BorderRadius.circular(16),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(16),
+            onTap: () => _abrirAnuncio(a),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 6, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: AppColors.amarelo,
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: const Text('ANÚNCIO',
+                            style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.azulMarinho)),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text('Patrocinado por ${a.anunciante}',
+                            style: const TextStyle(
+                                fontSize: 12,
+                                color: AppColors.textSecondary)),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Text(a.titulo,
+                      style: const TextStyle(
+                          fontSize: 15, fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 2),
+                  Text(a.texto,
+                      style: const TextStyle(
+                          fontSize: 13, color: AppColors.textSecondary)),
+                  const SizedBox(height: 6),
+                  Text('${a.chamada} →',
+                      style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.coralEscuro)),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
 
   static IconData _iconeTipo(String tipo) => switch (tipo) {
         'hospedagem' => Icons.hotel_outlined,
@@ -207,6 +300,7 @@ class _DestinationDetailScreenState extends State<DestinationDetailScreen> {
                       ],
                     ),
                   ),
+                if (_anuncio != null) _cartaoAnuncio(_anuncio!),
                 const SizedBox(height: 8),
                 TwCard(
                   padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),

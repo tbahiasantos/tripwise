@@ -272,3 +272,29 @@ const parceirosSeed = [
   ('Passeia+', 'passeio', 8.0, 'https://example.com/passeia'),
   ('ViajeSeguro', 'seguro', 20.0, 'https://example.com/viajeseguro'),
 ];
+
+/// Anúncios patrocinados (anunciantes fictícios, para demonstração).
+/// Os por destino têm prioridade; depois vêm os por tipo de viagem.
+/// (anunciante, título, texto, chamada, destino ou null, categoria ou null)
+const anunciosSeed = [
+  ('Escuna Recife de Fora', 'Passeio de escuna em Porto Seguro',
+      'Saídas diárias para os recifes, com parada para mergulho.', 'Ver horários', 'Porto Seguro', null),
+  ('Chocolates da Serra', 'Visite a fábrica em Gramado',
+      'Degustação e oficina de chocolate para toda a família.', 'Agendar visita', 'Gramado', null),
+  ('Bonito Flutua', 'Flutuação com fotos subaquáticas',
+      'Rio cristalino, equipamento e fotos inclusos.', 'Reservar', 'Bonito', null),
+  ('Museu Vivo Ouro Preto', 'Ingresso combinado para 4 museus',
+      'Um ingresso para os principais museus da cidade.', 'Comprar ingresso', 'Ouro Preto', null),
+  ('Trilhas da Ilha', 'Guia para as trilhas de Florianópolis',
+      'Lagoinha do Leste com guia credenciado.', 'Ver trilhas', 'Florianópolis', null),
+  ('SolMais', 'Kit praia com 20% de desconto',
+      'Guarda-sol, cadeira e protetor para a sua viagem.', 'Ver oferta', null, 'Praia'),
+  ('Serra Outdoor', 'Aluguel de equipamento de trilha',
+      'Bota, mochila e bastão para subir a serra.', 'Alugar', null, 'Montanha'),
+  ('CityPass Brasil', 'Passe de museus e atrações',
+      'Entradas para as principais atrações da cidade.', 'Ver passe', null, 'Cidade'),
+  ('EcoGuia', 'Guias de ecoturismo credenciados',
+      'Passeios em grupos pequenos e com seguro.', 'Conhecer', null, 'Natureza'),
+  ('Rota Cultural', 'City tour histórico com guia',
+      'Igrejas, museus e histórias da cidade em 3 horas.', 'Reservar tour', null, 'Cultura'),
+];

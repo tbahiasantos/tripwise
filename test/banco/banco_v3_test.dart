@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
+import 'package:tripwise/data/anuncio_repository.dart';
 import 'package:tripwise/data/database_helper.dart';
 import 'package:tripwise/data/destino_repository.dart';
 import 'package:tripwise/data/oferta_repository.dart';
@@ -114,6 +115,45 @@ void main() {
         }),
         throwsA(isA<DatabaseException>()),
       );
+    });
+  });
+
+  group('Anúncios patrocinados', () {
+    test('o anúncio do próprio destino vem primeiro', () async {
+      final destinos = await DestinoRepository.listar();
+      final porto = destinos.firstWhere((d) => d.name == 'Porto Seguro');
+      final anuncio = await AnuncioRepository.paraDestino(porto);
+      expect(anuncio!.anunciante, 'Escuna Recife de Fora');
+      expect(anuncio.doDestino, isTrue);
+    });
+
+    test('sem anúncio do destino, usa o do tipo de viagem', () async {
+      final destinos = await DestinoRepository.listar();
+      final salvador = destinos.firstWhere((d) => d.name == 'Salvador');
+      final monteVerde = destinos.firstWhere((d) => d.name == 'Monte Verde');
+      expect((await AnuncioRepository.paraDestino(salvador))!.anunciante,
+          'SolMais'); // Praia
+      final serra = await AnuncioRepository.paraDestino(monteVerde);
+      expect(serra!.anunciante, 'Serra Outdoor'); // Montanha
+      expect(serra.doDestino, isFalse);
+    });
+
+    test('impressão e clique ficam registrados e somem com a conta', () async {
+      final usuario = await UsuarioRepository.cadastrar(
+          nome: 'Marina Costa', email: 'anuncio@x.com', senha: '123456');
+      final destino = (await DestinoRepository.listar()).first;
+      final anuncio = (await AnuncioRepository.paraDestino(destino))!;
+
+      await AnuncioRepository.registrar(anuncio.id, usuario);
+      await AnuncioRepository.registrar(anuncio.id, usuario, clicou: true);
+
+      final db = await DatabaseHelper.db();
+      final linhas = await db.query('impressoes_anuncio');
+      expect(linhas, hasLength(2));
+      expect(linhas.where((l) => l['clicou'] == 1), hasLength(1));
+
+      await UsuarioRepository.excluir(usuario);
+      expect(await db.query('impressoes_anuncio'), isEmpty);
     });
   });
 

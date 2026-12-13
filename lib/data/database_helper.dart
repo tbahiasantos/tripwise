@@ -149,6 +149,28 @@ class DatabaseHelper {
         });
       }
     }
+    await _inserirAnuncios(db);
+  }
+
+  /// Anúncios patrocinados: por destino (pelo nome) ou por tipo de viagem.
+  static Future<void> _inserirAnuncios(sql.DatabaseExecutor db) async {
+    for (final a in anunciosSeed) {
+      int? destinoId;
+      if (a.$5 != null) {
+        final d = await db.query('destinos',
+            columns: ['id'], where: 'nome = ?', whereArgs: [a.$5], limit: 1);
+        if (d.isEmpty) continue;
+        destinoId = d.first['id'] as int;
+      }
+      await db.insert('anuncios', {
+        'anunciante': a.$1,
+        'titulo': a.$2,
+        'texto': a.$3,
+        'chamada': a.$4,
+        'destino_id': destinoId,
+        'categoria': a.$6,
+      });
+    }
   }
 
   /// Liga o destino às categorias do texto "Praia,Cultura", na mesma ordem.
