@@ -12,10 +12,19 @@ class DestinoRepository {
     final destinos = await db.query('destinos', orderBy: 'id');
     final custos = await db.query('custos_destino', orderBy: 'id');
     final roteiro = await db.query('roteiro_modelo', orderBy: 'destino_id, dia');
+    final categorias = await db.rawQuery('''
+      SELECT dc.destino_id, c.nome
+      FROM destino_categorias dc
+      JOIN categorias c ON c.id = dc.categoria_id
+      ORDER BY dc.destino_id, dc.ordem''');
     return [
       for (final d in destinos)
         Destination.fromMap(
           d,
+          categorias: [
+            for (final c in categorias)
+              if (c['destino_id'] == d['id']) c['nome'] as String,
+          ],
           costs: custos
               .where((c) => c['destino_id'] == d['id'])
               .map(CostItem.fromMap)

@@ -119,7 +119,7 @@ class _TripFormScreenState extends State<TripFormScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: AppColors.offWhite,
         title: const Text('Limite do plano Grátis'),
-        content: Text(
+        content: const Text(
             'O plano Grátis permite até ${PlanoRepository.limiteViagensGratis} viagens salvas ao mesmo tempo. Exclua uma viagem ou conheça o Premium.'),
         actions: [
           TextButton(

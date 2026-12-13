@@ -22,7 +22,7 @@ void main() {
 
   test('banco criado com destinos, custos e estilos', () async {
     final destinos = await DestinoRepository.listar();
-    expect(destinos, hasLength(8));
+    expect(destinos, hasLength(20));
     expect(destinos.first.costs, hasLength(4));
     expect(destinos.first.itinerary, hasLength(5));
     expect(await UsuarioRepository.listarEstilos(), hasLength(6));

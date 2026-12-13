@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../app_routes.dart';
+import '../data/plano_atual.dart';
 import '../data/session.dart';
 import '../data/usuario_repository.dart';
 import '../theme/app_colors.dart';
@@ -36,6 +37,7 @@ class _LoginScreenState extends State<LoginScreen> {
       // READ: confere e-mail e hash da senha no SQLite.
       final usuario = await UsuarioRepository.autenticar(_email.text, _senha.text);
       await Session.entrar(usuario.id);
+      await PlanoAtual.carregar();
       if (!mounted) return;
       Navigator.of(context)
           .pushNamedAndRemoveUntil(AppRoutes.home, (route) => false);

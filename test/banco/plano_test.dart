@@ -26,17 +26,21 @@ void main() {
     await DatabaseHelper.fechar();
   });
 
-  test('banco novo já nasce na versão 2, com a coluna plano', () async {
+  test('banco novo já nasce na versão atual, com a coluna plano', () async {
     final db = await DatabaseHelper.db();
     final colunas = await db.rawQuery('PRAGMA table_info(usuarios)');
     expect(colunas.map((c) => c['name']), contains('plano'));
     final versao = await db.rawQuery('PRAGMA user_version');
-    expect(versao.first['user_version'], 2);
+    expect(versao.first['user_version'], DatabaseHelper.versao);
   });
 
   test('banco da versão 1 é migrado sem perder usuários', () async {
     final pasta = Directory.systemTemp.createTempSync('tripwise_migracao');
-    addTearDown(() => pasta.deleteSync(recursive: true));
+    // O Windows não apaga arquivo aberto: fecha o banco antes de limpar.
+    addTearDown(() async {
+      await DatabaseHelper.fechar();
+      if (pasta.existsSync()) pasta.deleteSync(recursive: true);
+    });
     final caminho = '${pasta.path}/v1.db';
 
     final antigo = await databaseFactory.openDatabase(
@@ -63,7 +67,7 @@ void main() {
     final colunas = await db.rawQuery('PRAGMA table_info(usuarios)');
     expect(colunas.map((c) => c['name']), contains('plano'));
     final versao = await db.rawQuery('PRAGMA user_version');
-    expect(versao.first['user_version'], 2);
+    expect(versao.first['user_version'], DatabaseHelper.versao);
     final usuario = (await db.query('usuarios')).single;
     expect(usuario['nome'], 'Ana Antiga');
     expect(usuario['plano'], 'gratis');

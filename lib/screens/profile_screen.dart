@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../app_routes.dart';
+import '../data/plano_atual.dart';
 import '../data/session.dart';
 import '../data/usuario_repository.dart';
 import '../theme/app_colors.dart';
@@ -21,6 +22,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   final _nome = TextEditingController();
   final _cidade = TextEditingController();
   String _email = '';
+  bool _premium = false;
   List<String> _catalogo = const [];
   final Set<String> _estilos = {};
   bool _carregando = true;
@@ -50,6 +52,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       _nome.text = u.nome;
       _cidade.text = u.cidadeOrigem;
       _email = u.email;
+      _premium = u.isPremium;
       _catalogo = catalogo;
       _estilos
         ..clear()
@@ -84,6 +87,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Future<void> _sair() async {
     await Session.sair();
+    PlanoAtual.premium.value = false;
     if (!mounted) return;
     Navigator.of(context)
         .pushNamedAndRemoveUntil(AppRoutes.welcome, (route) => false);
@@ -101,6 +105,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (!ok) return;
     await UsuarioRepository.excluir(Session.usuarioId!);
     await Session.sair();
+    PlanoAtual.premium.value = false;
     if (!mounted) return;
     Navigator.of(context)
         .pushNamedAndRemoveUntil(AppRoutes.welcome, (route) => false);
@@ -174,10 +179,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                     const SizedBox(height: 16),
                     OutlinedButton.icon(
-                      onPressed: () =>
-                          Navigator.of(context).pushNamed(AppRoutes.plans),
+                      // Ao voltar da tela de planos, recarrega o plano atual.
+                      onPressed: () => Navigator.of(context)
+                          .pushNamed(AppRoutes.plans)
+                          .then((_) => _carregar()),
                       icon: const Icon(Icons.workspace_premium_outlined),
-                      label: const Text('Planos e Premium'),
+                      label: Text(_premium
+                          ? 'Planos · você é Premium'
+                          : 'Planos e Premium · plano Grátis'),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.azulMarinho,
                         minimumSize: const Size.fromHeight(48),

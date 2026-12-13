@@ -51,6 +51,8 @@ class Destination {
   final String description;
   final String highlight;
   final int matchBase;
+  final String regiao;
+  final String melhorEpoca;
   final List<CostItem> costs;
   final List<DayPlan> itinerary;
 
@@ -63,12 +65,15 @@ class Destination {
     required this.description,
     required this.highlight,
     required this.matchBase,
+    this.regiao = '',
+    this.melhorEpoca = '',
     this.costs = const [],
     this.itinerary = const [],
   });
 
   factory Destination.fromMap(
     Map<String, Object?> m, {
+    List<String>? categorias,
     List<CostItem> costs = const [],
     List<DayPlan> itinerary = const [],
   }) =>
@@ -76,11 +81,16 @@ class Destination {
         id: m['id'] as int,
         name: m['nome'] as String,
         state: m['uf'] as String,
-        categorias: (m['categorias'] as String).split(','),
+        // Na versão 3 as categorias vêm da tabela `destino_categorias`.
+        categorias: (categorias != null && categorias.isNotEmpty)
+            ? categorias
+            : (m['categorias'] as String).split(','),
         travelInfo: (m['info_transporte'] as String?) ?? '',
         description: (m['descricao'] as String?) ?? '',
         highlight: (m['destaque'] as String?) ?? '',
         matchBase: m['match_base'] as int,
+        regiao: (m['regiao'] as String?) ?? '',
+        melhorEpoca: (m['melhor_epoca'] as String?) ?? '',
         costs: costs,
         itinerary: itinerary,
       );

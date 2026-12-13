@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../app_routes.dart';
+import '../data/plano_atual.dart';
 import '../data/session.dart';
 import '../data/usuario_repository.dart';
 import '../theme/app_colors.dart';
@@ -30,6 +31,7 @@ class _SplashScreenState extends State<SplashScreen> {
       final id = await Session.carregar();
       if (id != null && await UsuarioRepository.buscarPorId(id) != null) {
         destino = AppRoutes.home;
+        await PlanoAtual.carregar();
       } else if (id != null) {
         await Session.sair();
       }

@@ -1,4 +1,7 @@
-/// Esquema do banco de dados SQLite do TripWise (versão 1).
+/// Esquema do banco de dados SQLite do TripWise.
+///
+/// [schemaV1] cria as tabelas da versão 1; as versões seguintes são aplicadas
+/// pelas migrações [migracaoV2] e [migracaoV3] (ver `DatabaseHelper`).
 ///
 /// Cada comando é executado em ordem na criação do banco. As chaves
 /// estrangeiras são ativadas em [DatabaseHelper] com `PRAGMA foreign_keys`.
@@ -134,7 +137,19 @@ const estilosSeed = [
 ///
 /// Custos: passagem ida e volta por pessoa, hospedagem por noite (quarto
 /// para até 2 pessoas), alimentação por pessoa/dia e passeios por pessoa.
-const destinosSeed = [
+typedef DestinoSeed = ({
+  String nome,
+  String uf,
+  String categorias,
+  String transporte,
+  String descricao,
+  String destaque,
+  int matchBase,
+  List<double> custos,
+  List<(String, String)> roteiro,
+});
+
+const List<DestinoSeed> destinosSeed = [
   (
     nome: 'Porto Seguro',
     uf: 'BA',
@@ -295,4 +310,95 @@ const migracaoV2 = [
   ALTER TABLE usuarios
   ADD COLUMN plano TEXT NOT NULL DEFAULT 'gratis'
   CHECK (plano IN ('gratis', 'premium'))''',
+];
+
+/// Migração da versão 2 para a 3: catálogo mais rico e monetização.
+///
+/// - `destinos` ganha `regiao` e `melhor_epoca`.
+/// - Categorias normalizadas (`categorias` + `destino_categorias`, N:N).
+///   A coluna antiga `destinos.categorias` fica só por compatibilidade:
+///   o Android antigo não permite apagar colunas no SQLite.
+/// - Afiliados: `parceiros`, `ofertas` e `cliques_oferta`.
+/// - `assinaturas`: histórico do plano Premium (o plano atual continua em
+///   `usuarios.plano`).
+/// - Índices nas chaves estrangeiras mais consultadas e duas visões de
+///   relatório.
+const migracaoV3 = [
+  'ALTER TABLE destinos ADD COLUMN regiao TEXT',
+  'ALTER TABLE destinos ADD COLUMN melhor_epoca TEXT',
+  '''
+  CREATE TABLE categorias (
+    id   INTEGER PRIMARY KEY AUTOINCREMENT,
+    nome TEXT    NOT NULL UNIQUE
+  )''',
+  '''
+  CREATE TABLE destino_categorias (
+    destino_id   INTEGER NOT NULL REFERENCES destinos(id)   ON DELETE CASCADE,
+    categoria_id INTEGER NOT NULL REFERENCES categorias(id) ON DELETE CASCADE,
+    ordem        INTEGER NOT NULL DEFAULT 1,
+    PRIMARY KEY (destino_id, categoria_id)
+  )''',
+  '''
+  CREATE TABLE parceiros (
+    id               INTEGER PRIMARY KEY AUTOINCREMENT,
+    nome             TEXT    NOT NULL UNIQUE,
+    tipo             TEXT    NOT NULL
+                     CHECK (tipo IN ('hospedagem', 'passeio', 'transporte', 'seguro')),
+    comissao_percent REAL    NOT NULL CHECK (comissao_percent BETWEEN 0 AND 100),
+    site             TEXT
+  )''',
+  '''
+  CREATE TABLE ofertas (
+    id             INTEGER PRIMARY KEY AUTOINCREMENT,
+    destino_id     INTEGER NOT NULL REFERENCES destinos(id)  ON DELETE CASCADE,
+    parceiro_id    INTEGER NOT NULL REFERENCES parceiros(id) ON DELETE CASCADE,
+    titulo         TEXT    NOT NULL,
+    preco_a_partir REAL    NOT NULL CHECK (preco_a_partir >= 0),
+    unidade        TEXT    NOT NULL CHECK (unidade IN ('noite', 'pessoa', 'pessoa_dia')),
+    url_afiliado   TEXT    NOT NULL,
+    ativa          INTEGER NOT NULL DEFAULT 1 CHECK (ativa IN (0, 1))
+  )''',
+  '''
+  CREATE TABLE cliques_oferta (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+    oferta_id  INTEGER NOT NULL REFERENCES ofertas(id)  ON DELETE CASCADE,
+    criado_em  TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP
+  )''',
+  '''
+  CREATE TABLE assinaturas (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    usuario_id    INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+    periodicidade TEXT    NOT NULL CHECK (periodicidade IN ('mensal', 'anual')),
+    valor         REAL    NOT NULL CHECK (valor >= 0),
+    status        TEXT    NOT NULL DEFAULT 'ativa'
+                  CHECK (status IN ('ativa', 'cancelada')),
+    inicio        TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    fim           TEXT
+  )''',
+  'CREATE INDEX idx_custos_destino ON custos_destino(destino_id)',
+  'CREATE INDEX idx_roteiro_modelo_destino ON roteiro_modelo(destino_id, dia)',
+  'CREATE INDEX idx_buscas_usuario ON buscas(usuario_id, criado_em)',
+  'CREATE INDEX idx_favoritos_destino ON favoritos(destino_id)',
+  'CREATE INDEX idx_destino_categorias_categoria ON destino_categorias(categoria_id)',
+  'CREATE INDEX idx_ofertas_destino ON ofertas(destino_id)',
+  'CREATE INDEX idx_cliques_oferta ON cliques_oferta(oferta_id)',
+  'CREATE INDEX idx_assinaturas_usuario ON assinaturas(usuario_id, status)',
+  // Relatório de afiliados: cliques e comissão de cada parceiro.
+  '''
+  CREATE VIEW vw_cliques_por_parceiro AS
+  SELECT p.id AS parceiro_id, p.nome AS parceiro, p.tipo,
+         p.comissao_percent, COUNT(c.id) AS cliques
+  FROM parceiros p
+  LEFT JOIN ofertas o        ON o.parceiro_id = p.id
+  LEFT JOIN cliques_oferta c ON c.oferta_id = o.id
+  GROUP BY p.id''',
+  // Relatório de assinaturas ativas e receita mensal recorrente (MRR).
+  '''
+  CREATE VIEW vw_assinaturas_ativas AS
+  SELECT COUNT(*) AS assinantes,
+         COALESCE(SUM(CASE periodicidade WHEN 'anual' THEN valor / 12.0
+                                         ELSE valor END), 0) AS receita_mensal
+  FROM assinaturas
+  WHERE status = 'ativa' ''',
 ];

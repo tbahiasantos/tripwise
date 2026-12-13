@@ -3,10 +3,13 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'app_routes.dart';
 import 'theme/app_theme.dart';
+import 'widgets/ad_banner.dart';
 import 'widgets/tw_widgets.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  // Inicia o AdMob sem segurar a abertura do app.
+  iniciarAnuncios();
   runApp(const TripWiseApp());
 }
 

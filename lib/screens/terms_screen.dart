@@ -5,15 +5,15 @@ import '../theme/app_theme.dart';
 import '../widgets/tw_widgets.dart';
 
 // Preencha antes de publicar o aplicativo.
-const _responsavel = '[PREENCHER: nome do responsável]';
-const _contato = '[PREENCHER: e-mail de contato]';
+const _responsavel = 'equipe do TripWise (projeto acadêmico da PUC Minas)';
+const _contato = 'github.com/analuribasp/tripwise (aba Issues)';
 
 /// Termos de uso e política de privacidade, abertos pelo checkbox do cadastro.
 /// O mesmo texto está em docs/privacidade.html (a versão pública).
 class TermsScreen extends StatelessWidget {
   const TermsScreen({super.key});
 
-  static const _versao = 'Versão 1.0 · atualizada em 30 de novembro de 2026';
+  static const _versao = 'Versão 1.1 · atualizada em 13 de dezembro de 2026';
 
   static const _termos = [
     _Secao(
@@ -65,7 +65,7 @@ class TermsScreen extends StatelessWidget {
     _Secao(
       '8. Alterações e lei aplicável',
       [
-        'Estes termos podem ser atualizados, e a data da versão vigente fica no topo da página. Eles são regidos pela legislação brasileira. Dúvidas: $_contato.'
+        'Estes termos podem ser atualizados, e a data da versão vigente fica no topo da página. Eles são regidos pela legislação brasileira. Dúvidas: fale com a equipe em $_contato.'
       ],
     ),
   ];
@@ -90,6 +90,7 @@ class TermsScreen extends StatelessWidget {
         'Buscas: respostas do questionário, como origem, orçamento, duração, número de viajantes, tipo de viagem e prioridade.',
         'Planejamento: favoritos, viagens, datas, observações, roteiro e atividades.',
         'Sessão: um identificador do usuário logado, para manter o login ao reabrir o aplicativo.',
+        'Plano: Grátis ou Premium, o histórico da assinatura (simulada) e os cliques em ofertas de parceiros, para medir o programa de afiliados.',
       ],
     ),
     _Secao(
@@ -123,7 +124,7 @@ class TermsScreen extends StatelessWidget {
       '7. Seus direitos',
       [
         'A LGPD garante a você, entre outros direitos:',
-        'Para exercer qualquer direito, use o próprio aplicativo ou fale com $_contato.'
+        'Para exercer qualquer direito, use o próprio aplicativo ou fale com a equipe em $_contato.'
       ],
       itens: [
         'confirmar que tratamos seus dados e ter acesso a eles;',
@@ -173,9 +174,9 @@ class TermsScreen extends StatelessWidget {
             const SizedBox(height: 6),
             const Eyebrow(_versao),
             const SizedBox(height: 16),
-            _Parte('TERMOS DE USO', _termos),
+            const _Parte('TERMOS DE USO', _termos),
             const SizedBox(height: 10),
-            _Parte('POLÍTICA DE PRIVACIDADE', _privacidade),
+            const _Parte('POLÍTICA DE PRIVACIDADE', _privacidade),
           ],
         ),
       ),

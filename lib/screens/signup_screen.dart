@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
 import '../app_routes.dart';
+import '../data/plano_atual.dart';
 import '../data/session.dart';
 import '../data/usuario_repository.dart';
 import '../theme/app_colors.dart';
@@ -73,6 +74,7 @@ class _SignupScreenState extends State<SignupScreen> {
         ],
       );
       await Session.entrar(id);
+      await PlanoAtual.carregar();
       if (!mounted) return;
       Navigator.of(context)
           .pushNamedAndRemoveUntil(AppRoutes.home, (route) => false);

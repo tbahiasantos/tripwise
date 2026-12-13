@@ -44,7 +44,8 @@ class _PlansScreenState extends State<PlansScreen> {
     });
   }
 
-  Future<void> _trocarPlano(bool paraPremium) async {
+  Future<void> _trocarPlano(bool paraPremium,
+      {String periodicidade = 'mensal'}) async {
     final id = Session.usuarioId;
     if (id == null) return;
     final confirmou = await showDialog<bool>(
@@ -54,7 +55,7 @@ class _PlansScreenState extends State<PlansScreen> {
         title: Text(
             paraPremium ? 'Assinar o Premium?' : 'Voltar ao plano Grátis?'),
         content: Text(paraPremium
-            ? 'Esta é uma simulação para a demonstração: nenhuma cobrança será feita.'
+            ? 'Plano ${periodicidade == 'anual' ? 'anual (R\$ 59,90 por ano)' : 'mensal (R\$ 9,90 por mês)'}. Esta é uma simulação para a demonstração: nenhuma cobrança será feita.'
             : 'Você volta a ter até ${PlanoRepository.limiteViagensGratis} viagens salvas e o banner de anúncios.'),
         actions: [
           TextButton(
@@ -72,7 +73,8 @@ class _PlansScreenState extends State<PlansScreen> {
     );
     if (confirmou != true) return;
     await PlanoRepository.definir(
-        id, paraPremium ? PlanoRepository.premium : PlanoRepository.gratis);
+        id, paraPremium ? PlanoRepository.premium : PlanoRepository.gratis,
+        periodicidade: periodicidade);
     await PlanoAtual.carregar();
     await _carregar();
     if (!mounted) return;
@@ -85,7 +87,7 @@ class _PlansScreenState extends State<PlansScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final limite = PlanoRepository.limiteViagensGratis;
+    const limite = PlanoRepository.limiteViagensGratis;
     return Scaffold(
       body: SafeArea(
         child: ListView(
@@ -145,7 +147,7 @@ class _PlansScreenState extends State<PlansScreen> {
               _PlanoCard(
                 titulo: 'GRÁTIS',
                 preco: 'R\$ 0',
-                itens: [
+                itens: const [
                   'Travel Match e estimativa de custo',
                   'Favoritos, roteiro e perfil',
                   'Até $limite viagens salvas ao mesmo tempo',
@@ -180,11 +182,24 @@ class _PlansScreenState extends State<PlansScreen> {
                   ),
                   child: const Text('Voltar ao plano Grátis (simulado)'),
                 )
-              else
+              else ...[
                 PrimaryButton(
                   label: 'Assinar Premium',
                   onPressed: () => _trocarPlano(true),
                 ),
+                const SizedBox(height: 10),
+                OutlinedButton(
+                  onPressed: () => _trocarPlano(true, periodicidade: 'anual'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.azulMarinho,
+                    minimumSize: const Size.fromHeight(50),
+                    side: const BorderSide(color: AppColors.bordaInput),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14)),
+                  ),
+                  child: const Text('Assinar anual · R\$ 59,90 (sai R\$ 4,99/mês)'),
+                ),
+              ],
             ],
           ],
         ),

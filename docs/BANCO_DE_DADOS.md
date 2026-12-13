@@ -47,7 +47,10 @@ O SQL completo de criação está em [`lib/data/schema.dart`](../lib/data/schema
 
 | Arquivo | Conteúdo |
 |---|---|
-| `lib/data/schema.dart` | `CREATE TABLE` das 10 tabelas e dados iniciais (8 destinos) |
+| `lib/data/schema.dart` | `CREATE TABLE` das 10 tabelas da versão 1, dados iniciais (8 destinos) e as migrações v2 e v3 |
+| `lib/data/seed_v3.dart` | Dados da versão 3: 12 novos destinos, região/época, categorias e parceiros |
+| `lib/data/oferta_repository.dart` | Ofertas de parceiros, cliques e relatório de afiliados |
+| `lib/data/plano_repository.dart` | Plano Grátis/Premium, limite de viagens e histórico de assinaturas |
 | `lib/data/database_helper.dart` | Abre o banco, ativa as chaves estrangeiras, cria tabelas e dados |
 | `lib/data/usuario_repository.dart` | CRUD de usuários e estilos, hash da senha e alterar senha |
 | `lib/data/viagem_repository.dart` | CRUD de viagens e itens do roteiro |
@@ -78,3 +81,22 @@ A versão 2 acrescenta a coluna `plano` na tabela `usuarios`:
 - **Migração:** `DatabaseHelper._migrar` aplica `migracaoV2` (em `schema.dart`) no `onUpgrade`. Bancos novos passam pelo mesmo caminho: criam o esquema da versão 1 e aplicam a migração.
 - **Regra do plano Grátis:** até 3 viagens salvas ao mesmo tempo (`PlanoRepository.podeSalvarViagem`). O plano Premium não tem limite e não vê o banner de anúncios.
 - **A assinatura é simulada:** a tela de planos só grava o plano no banco, sem cobrança real.
+
+## Versão 3 do banco: catálogo e monetização (Sprint 5)
+
+A versão 3 (`migracaoV3` em `schema.dart`, aplicada por `DatabaseHelper._migrarV3`) deixa o catálogo mais rico e guarda os dados de monetização. São **16 tabelas** e **2 visões**.
+
+| Tabela / visão | O que guarda |
+|---|---|
+| `categorias` + `destino_categorias` | Tipos de viagem normalizados (N:N), com a ordem de exibição. A coluna antiga `destinos.categorias` fica só por compatibilidade, porque o SQLite de Androids antigos não apaga colunas |
+| `destinos` (+ `regiao`, `melhor_epoca`) | Catálogo de **20 destinos** (eram 8), com região e melhor época |
+| `parceiros` | Programas afiliados: tipo (`hospedagem`, `passeio`, `transporte`, `seguro`) e % de comissão (`CHECK 0–100`) |
+| `ofertas` | Oferta por destino e parceiro: preço "a partir de" (`CHECK >= 0`), unidade e link de afiliado |
+| `cliques_oferta` | Cada clique em "Ver oferta" (usuário, oferta, data), base para a comissão |
+| `assinaturas` | Histórico do Premium: mensal/anual, valor, `ativa`/`cancelada`, início e fim |
+| `vw_cliques_por_parceiro` | Visão: cliques por parceiro e comissão |
+| `vw_assinaturas_ativas` | Visão: assinantes ativos e receita mensal recorrente |
+
+- **Índices novos:** `custos_destino`, `roteiro_modelo`, `buscas`, `favoritos`, `destino_categorias`, `ofertas`, `cliques_oferta` e `assinaturas`.
+- **Migração:** quem tem o app na versão 1 ou 2 é atualizado sem perder dados; os novos destinos e ofertas são inseridos na hora. Testado em `test/banco/banco_v3_test.dart` e `test/banco/plano_test.dart`.
+- **Repositórios:** `OfertaRepository` (ofertas, cliques e relatório) e `PlanoRepository.definir` (que agora também grava o histórico em `assinaturas`).

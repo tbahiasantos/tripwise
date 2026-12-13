@@ -22,14 +22,47 @@ class PlanoRepository {
   static Future<bool> isPremium(int usuarioId) async =>
       await planoDe(usuarioId) == premium;
 
-  /// UPDATE: troca o plano. A assinatura do app é uma simulação.
-  static Future<void> definir(int usuarioId, String plano) async {
+  /// Preços de demonstração do Premium, em reais.
+  static const precoMensal = 9.90;
+  static const precoAnual = 59.90;
+
+  /// UPDATE: troca o plano e registra o histórico em `assinaturas`.
+  /// A assinatura do app é uma simulação (sem cobrança real).
+  static Future<void> definir(int usuarioId, String plano,
+      {String periodicidade = 'mensal'}) async {
     if (plano != gratis && plano != premium) {
       throw ArgumentError('Plano inválido: $plano');
     }
+    if (periodicidade != 'mensal' && periodicidade != 'anual') {
+      throw ArgumentError('Periodicidade inválida: $periodicidade');
+    }
     final db = await DatabaseHelper.db();
-    await db.update('usuarios', {'plano': plano},
-        where: 'id = ?', whereArgs: [usuarioId]);
+    await db.transaction((txn) async {
+      final atual = await txn.query('usuarios',
+          columns: ['plano'], where: 'id = ?', whereArgs: [usuarioId], limit: 1);
+      final eraPremium = atual.isNotEmpty && atual.first['plano'] == premium;
+      await txn.update('usuarios', {'plano': plano},
+          where: 'id = ?', whereArgs: [usuarioId]);
+      if (plano == premium && !eraPremium) {
+        await txn.insert('assinaturas', {
+          'usuario_id': usuarioId,
+          'periodicidade': periodicidade,
+          'valor': periodicidade == 'anual' ? precoAnual : precoMensal,
+        });
+      } else if (plano == gratis && eraPremium) {
+        await txn.rawUpdate(
+            "UPDATE assinaturas SET status = 'cancelada', fim = CURRENT_TIMESTAMP "
+            "WHERE usuario_id = ? AND status = 'ativa'",
+            [usuarioId]);
+      }
+    });
+  }
+
+  /// READ: histórico de assinaturas do usuário (mais recente primeiro).
+  static Future<List<Map<String, Object?>>> historico(int usuarioId) async {
+    final db = await DatabaseHelper.db();
+    return db.query('assinaturas',
+        where: 'usuario_id = ?', whereArgs: [usuarioId], orderBy: 'id DESC');
   }
 
   static Future<int> contarViagens(int usuarioId) async {

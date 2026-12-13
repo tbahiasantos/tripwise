@@ -10,7 +10,7 @@ Aplicativo de recomendação e planejamento personalizado de viagens.
 ![Dart](https://img.shields.io/badge/Dart-3-0175C2?logo=dart&logoColor=white)
 ![SQLite](https://img.shields.io/badge/banco-SQLite-003B57?logo=sqlite&logoColor=white)
 ![Plataformas](https://img.shields.io/badge/plataformas-Android%20%7C%20Web-2E7C64)
-![Status](https://img.shields.io/badge/status-entrega%20final%20(Sprint%204)-FD5B44)
+![Status](https://img.shields.io/badge/status-Sprint%205%20(monetiza%C3%A7%C3%A3o)-FD5B44)
 
 </div>
 
@@ -84,13 +84,20 @@ Perfil + Preferências + Orçamento + Período
 - Listar, editar e excluir viagens
 - Roteiro dia a dia: adicionar, editar, marcar como feita e excluir atividades
 
+**Monetização (Sprint 5)**
+- Planos **Grátis** (até 3 viagens salvas, com anúncios) e **Premium** (R$ 9,90/mês ou R$ 59,90/ano, simulado): viagens ilimitadas e sem anúncios
+- **Banner do AdMob** acima da barra de navegação (IDs de teste do Google; some no Premium e na versão web)
+- **Reserve com parceiros** na tela do destino: ofertas de hospedagem, passeio e seguro com link de afiliado e clique registrado
+- Termos de uso e política de privacidade ([`docs/privacidade.html`](docs/privacidade.html))
+
 ## Persistência de dados
 
-- **SQLite** com `sqflite`: banco `tripwise.db` com **10 tabelas**, chaves estrangeiras e `ON DELETE CASCADE`
-- **CRUD completo** em usuários, viagens, itens do roteiro e favoritos
+- **SQLite** com `sqflite`: banco `tripwise.db` na **versão 3**, com **16 tabelas**, 2 visões de relatório, chaves estrangeiras, `ON DELETE CASCADE` e migração automática (`onUpgrade`)
+- Catálogo com **20 destinos**, categorias normalizadas, região e melhor época
+- **CRUD completo** em usuários, viagens, itens do roteiro e favoritos, além de planos, assinaturas e cliques em ofertas
 - **SharedPreferences** para a sessão do usuário logado
 - Senhas guardadas como **hash SHA-256**, nunca em texto puro
-- **91 testes automáticos** organizados por camada em `test/` (banco, modelos, regras do Travel Match e telas), com banco em memória (`flutter test`)
+- **109 testes automáticos** organizados por camada em `test/` (banco, modelos, regras do Travel Match e telas), com banco em memória (`flutter test`)
 
 Detalhes em **[docs/BANCO_DE_DADOS.md](docs/BANCO_DE_DADOS.md)**.
 
@@ -134,6 +141,7 @@ Algum erro? Veja a tabela **[Deu erro? Problemas comuns](docs/INSTALACAO.md#10-d
 | Sprint 2 | Interface do app e navegação em Flutter | [`docs/sprint2-interface-do-app.pdf`](docs/sprint2-interface-do-app.pdf) |
 | Sprint 3 | Armazenamento e persistência (SQLite + CRUD) | [`docs/sprint3-armazenamento-e-persistencia.pdf`](docs/sprint3-armazenamento-e-persistencia.pdf) |
 | Sprint 4 | Entrega final: documentação do sistema, slides e vídeo de demonstração | [`documentação`](docs/sprint4-documentacao-do-sistema.pdf) · [`slides (PDF)`](docs/apresentacao-final.pdf) · [`slides com vídeo (PowerPoint)`](docs/apresentacao-final.pptx) · [`vídeo`](docs/demo-tripwise.mp4) |
+| Sprint 5 | Proposta de monetização: AdMob, estratégias de comercialização e canais de distribuição | [`proposta`](docs/sprint5-proposta-de-monetizacao.pdf) |
 
 ## Equipe
 

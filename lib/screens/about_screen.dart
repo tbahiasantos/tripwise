@@ -153,7 +153,7 @@ class AboutScreen extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             const Text(
-              'Projeto Integrado · Desenvolvimento Móvel · PUC Minas · 2026/2\nVersão 1.0.0',
+              'Projeto Integrado · Desenvolvimento Móvel · PUC Minas · 2026/2\nVersão 1.1.0',
               textAlign: TextAlign.center,
               style: TextStyle(
                   fontSize: 12, height: 1.5, color: AppColors.textSecondary),

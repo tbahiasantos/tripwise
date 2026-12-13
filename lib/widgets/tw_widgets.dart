@@ -5,6 +5,7 @@ import '../models/trip_preferences.dart';
 import '../models/viagem.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
+import 'ad_banner.dart';
 
 /// Botão quadrado de voltar (44×44) usado no topo das telas.
 class TwBackButton extends StatelessWidget {
@@ -264,21 +265,28 @@ class TwBottomNav extends StatelessWidget {
       ),
       child: SafeArea(
         top: false,
-        child: SizedBox(
-          height: 72,
-          child: Row(
-            children: [
-              for (var i = 0; i < _items.length; i++)
-                Expanded(
-                  child: _NavItem(
-                    icon: i == currentIndex ? _items[i].$2 : _items[i].$1,
-                    label: _items[i].$3,
-                    selected: i == currentIndex,
-                    onTap: () => AppRoutes.goToTab(context, i),
-                  ),
-                ),
-            ],
-          ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Banner do AdMob (plano Grátis). Some no Premium e na web.
+            const AdBanner(),
+            SizedBox(
+              height: 72,
+              child: Row(
+                children: [
+                  for (var i = 0; i < _items.length; i++)
+                    Expanded(
+                      child: _NavItem(
+                        icon: i == currentIndex ? _items[i].$2 : _items[i].$1,
+                        label: _items[i].$3,
+                        selected: i == currentIndex,
+                        onTap: () => AppRoutes.goToTab(context, i),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );

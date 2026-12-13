@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../app_routes.dart';
 import '../data/destino_repository.dart';
+import '../data/oferta_repository.dart';
 import '../data/session.dart';
 import '../models/destination.dart';
+import '../models/oferta.dart';
 import '../models/trip_preferences.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
@@ -24,10 +26,15 @@ class DestinationDetailScreen extends StatefulWidget {
 
 class _DestinationDetailScreenState extends State<DestinationDetailScreen> {
   bool _salvo = false;
+  List<Oferta> _ofertas = const [];
 
   @override
   void initState() {
     super.initState();
+    // READ: ofertas de parceiros afiliados para este destino.
+    OfertaRepository.listarPorDestino(widget.match.destino.id).then((o) {
+      if (mounted) setState(() => _ofertas = o);
+    });
     final id = Session.usuarioId;
     if (id != null) {
       // READ: o destino já está nos favoritos?
@@ -48,6 +55,37 @@ class _DestinationDetailScreenState extends State<DestinationDetailScreen> {
     mostrarAviso(context,
         fav ? 'Destino salvo nos favoritos.' : 'Removido dos favoritos.');
   }
+
+  /// CREATE em `cliques_oferta`: o clique no link de afiliado é o que gera a
+  /// comissão. Na demonstração, o app só explica o que aconteceria.
+  Future<void> _abrirOferta(Oferta o) async {
+    final id = Session.usuarioId;
+    if (id != null) await OfertaRepository.registrarClique(id, o.id);
+    if (!mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppColors.offWhite,
+        title: Text(o.parceiro),
+        content: Text(
+            'Aqui o app abriria o site do parceiro pelo link de afiliado do TripWise (demonstração).\n\n'
+            'Se a reserva for feita, o TripWise recebe ${o.comissaoPercent.toStringAsFixed(0)}% de comissão, sem custo extra para você.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Entendi'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  static IconData _iconeTipo(String tipo) => switch (tipo) {
+        'hospedagem' => Icons.hotel_outlined,
+        'passeio' => Icons.hiking_outlined,
+        'seguro' => Icons.health_and_safety_outlined,
+        _ => Icons.flight_outlined,
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -148,6 +186,23 @@ class _DestinationDetailScreenState extends State<DestinationDetailScreen> {
                       ],
                     ),
                   ),
+                if (d.melhorEpoca.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.calendar_month_outlined,
+                            color: AppColors.verdePetroleo, size: 20),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                              'Melhor época: ${d.melhorEpoca}${d.regiao.isEmpty ? '' : ' · ${d.regiao}'}',
+                              style: const TextStyle(
+                                  fontSize: 14, color: Color(0xFF33495C))),
+                        ),
+                      ],
+                    ),
+                  ),
                 const SizedBox(height: 8),
                 TwCard(
                   padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
@@ -232,6 +287,53 @@ class _DestinationDetailScreenState extends State<DestinationDetailScreen> {
                       AppRoutes.tripForm,
                       arguments: TripFormArgs.nova(m)),
                 ),
+                if (_ofertas.isNotEmpty) ...[
+                  const SizedBox(height: 24),
+                  Text('RESERVE COM PARCEIROS', style: AppText.display(24)),
+                  const SizedBox(height: 2),
+                  const Text(
+                    'Links de afiliados: o TripWise pode receber comissão, sem custo extra para você.',
+                    style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                  ),
+                  const SizedBox(height: 10),
+                  for (final o in _ofertas)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: TwCard(
+                        padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
+                        child: Row(
+                          children: [
+                            Icon(_iconeTipo(o.tipo),
+                                color: AppColors.verdePetroleo, size: 24),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(o.titulo,
+                                      style: const TextStyle(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w700)),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                      '${o.parceiro} · a partir de ${formatBRL(o.precoAPartir)} ${o.unidadeTexto}',
+                                      style: const TextStyle(
+                                          fontSize: 12,
+                                          color: AppColors.textSecondary)),
+                                ],
+                              ),
+                            ),
+                            TextButton(
+                              onPressed: () => _abrirOferta(o),
+                              style: TextButton.styleFrom(
+                                  foregroundColor: AppColors.coralEscuro),
+                              child: const Text('Ver oferta'),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                ],
               ],
             ),
           ),
@@ -245,6 +347,14 @@ class _DestinationDetailScreenState extends State<DestinationDetailScreen> {
         'RJ' => 'Rio de Janeiro',
         'SP' => 'São Paulo',
         'MG' => 'Minas Gerais',
+        'CE' => 'Ceará',
+        'AL' => 'Alagoas',
+        'PE' => 'Pernambuco',
+        'MA' => 'Maranhão',
+        'PR' => 'Paraná',
+        'SC' => 'Santa Catarina',
+        'RS' => 'Rio Grande do Sul',
+        'MS' => 'Mato Grosso do Sul',
         _ => uf,
       };
 }
